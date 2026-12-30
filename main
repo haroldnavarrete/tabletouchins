@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Chick-fil-A Dining Room Check-In</title>
+  <style>
+    :root {
+      --cfa-red: #DD0031;
+      --cfa-red-dark: #B50028;
+      --cfa-cream: #FAF7F2;
+      --cfa-card: #FFFFFF;
+      --cfa-border: #E5DDD5;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --green-bg: #ECFDF5;
+      --green-border: #10B981;
+      --green-text: #065F46;
+      --yellow-bg: #FFFBEB;
+      --yellow-border: #F59E0B;
+      --yellow-text: #92400E;
+      --red-bg: #FEF2F2;
+      --red-border: #DD0031;
+      --red-text: #991B1B;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 20px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--cfa-cream);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--cfa-red);
+      color: #FFFFFF;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 3px 10px rgba(221, 0, 49, 0.25);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cfa-badge {
+      width: 44px;
+      height: 44px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cfa-wordmark {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .stats {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 0.86rem;
+      color: #FFFFFF;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 0.86rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    select {
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: var(--cfa-red-dark);
+      color: #FFFFFF;
+      padding: 5px 8px;
+      font-weight: 600;
+    }
+
+    button.btn-header {
+      background: #FFFFFF;
+      color: var(--cfa-red);
+      border: none;
+      padding: 8px 12px;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    button.btn-sound-on {
+      background: #10B981;
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 12px;
+      font-weight: 700;
+    }
+
+    button.btn-sound-off {
+      background: #4B5563;
+      color: #F3F4F6;
+      border: none;
+      padding: 8px 12px;
+      font-weight: 700;
+    }
+
+    button.btn-danger {
+      background: #7F1D1D;
+      color: #FEE2E2;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 12px;
+      font-weight: 700;
+    }
+
+    .container {
+      padding: 16px 20px 0 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .shift-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) auto;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 720px) {
+      .shift-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .shift-card {
+      background: var(--cfa-card);
+      border: 2px solid var(--cfa-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .shift-card.active-shift {
+      border-color: var(--cfa-red);
+      background: #FFF5F6;
+      box-shadow: 0 2px 8px rgba(221, 0, 49, 0.1);
+    }
+
+    .shift-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .shift-card.active-shift .shift-label {
+      color: var(--cfa-red);
+    }
+
+    .shift-count {
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .btn-reset-counts {
+      background: var(--cfa-card);
+      border: 2px solid var(--cfa-border);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 8px 14px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      font-weight: 500;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      flex: 1;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tile {
+      background: var(--cfa-card);
+      border: 2px solid var(--cfa-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      min-height: 145px;
+      transition: transform 0.08s ease, background-color 0.25s ease, border-color 0.25s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+    }
+
+    .tile.empty {
+      cursor: pointer;
+    }
+
+    .tile.empty:active {
+      transform: scale(0.97);
+    }
+
+    .tile.green {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    .tile.yellow {
+      background: var(--yellow-bg);
+      border-color: var(--yellow-border);
+      color: var(--yellow-text);
+    }
+
+    .tile.red {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(221, 0, 49, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(221, 0, 49, 0); }
+    }
+
+    .table-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .timer {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+
+    .tile.empty .timer {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .sub-info {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.85;
+      min-height: 16px;
+    }
+
+    .clear-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 6px 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      color: var(--text);
+      border-radius: 8px;
+    }
+
+    .tile.empty .clear-btn {
+      visibility: hidden;
+    }
+
+    dialog {
+      background: #FFFFFF;
+      color: var(--text);
+      border: 2px solid var(--cfa-border);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.5);
+    }
+    .rename-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .rename-grid input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #D1D5DB;
+      background: var(--cfa-cream);
+      color: var(--text);
+      text-align: center;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-group">
+      <div class="cfa-badge" aria-label="Chick-fil-A emblem">
+        <svg viewBox="0 0 64 64" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M46 18C41.5 13 34.5 11 27.5 13C18.5 15.5 12 24 12 33.5C12 44.5 21 53 32.5 53C40.5 53 47 48.5 50 42L41.5 38C39.5 41.5 36.2 44 32 44C26 44 21 39.2 21 33.2C21 27 25.8 22 32 22C35.8 22 39 23.8 41 26.5L46 18Z" fill="#DD0031"/>
+          <path d="M36 10C37.5 7 40.5 6 42.5 8.5C44.5 7 47.5 8.5 47 11.5C49.5 12 50 15 47.5 16.5L41 18L36 10Z" fill="#DD0031"/>
+          <path d="M47 21L55 24.5L47.5 28L47 21Z" fill="#DD0031"/>
+          <circle cx="42.5" cy="21" r="2" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="title-group">
+        <h1>
+          <span class="cfa-wordmark">Chick-fil-A</span>
+          <span>Dining Room Check-In</span>
+        </h1>
+        <div class="stats" id="statsBar">0 of 20 tables occupied</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control-box">
+        <label for="goalSelect">Overdue:</label>
+        <select id="goalSelect">
+          <option value="5">5 min</option>
+          <option value="8">8 min</option>
+          <option value="10" selected>10 min</option>
+          <option value="12">12 min</option>
+          <option value="15">15 min</option>
+          <option value="20">20 min</option>
+        </select>
+      </div>
+      <button class="btn-sound-on" id="soundToggleBtn">🔊 Sound: ON</button>
+      <button class="btn-header" id="testSoundBtn">Test Sound</button>
+      <button class="btn-header" id="renameBtn">Edit Numbers</button>
+      <button class="btn-danger" id="resetAllBtn">Clear All</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="shift-bar">
+      <div class="shift-card" id="cardMorning">
+        <div>
+          <div class="shift-label">6:30 AM – 2:00 PM</div>
+          <div style="font-size:0.72rem; color:#6B7280;">Check-ins</div>
+        </div>
+        <div class="shift-count" id="countMorning">0</div>
+      </div>
+      <div class="shift-card" id="cardMid">
+        <div>
+          <div class="shift-label">2:00 PM – 4:00 PM</div>
+          <div style="font-size:0.72rem; color:#6B7280;">Check-ins</div>
+        </div>
+        <div class="shift-count" id="countMid">0</div>
+      </div>
+      <div class="shift-card" id="cardEvening">
+        <div>
+          <div class="shift-label">4:00 PM – 9:00 PM</div>
+          <div style="font-size:0.72rem; color:#6B7280;">Check-ins</div>
+        </div>
+        <div class="shift-count" id="countEvening">0</div>
+      </div>
+      <button class="btn-reset-counts" id="resetCountsBtn">Reset<br>Counts</button>
+    </section>
+
+    <div class="legend">
+      <div class="legend-item"><span class="dot" style="background:#D1D5DB"></span> Empty (Tap to Seat)</div>
+      <div class="legend-item"><span class="dot" style="background:#10B981"></span> Active Table</div>
+      <div class="legend-item"><span class="dot" style="background:#F59E0B"></span> 8:00 Warning (3-Beep Chime)</div>
+      <div class="legend-item"><span class="dot" style="background:#DD0031"></span> 10:00 Overdue (Louder 3-Beep Alert)</div>
+    </div>
+
+    <main class="grid" id="tableGrid"></main>
+  </div>
+
+  <dialog id="renameDialog">
+    <h3 style="margin:0 0 6px 0;">Customize Table Numbers</h3>
+    <p style="margin:0; font-size:0.85rem; color:#6B7280;">Edit any label (e.g., 1–20, 101–120, B1–B6):</p>
+    <div class="rename-grid" id="renameInputs"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn-reset-counts" id="cancelRename">Cancel</button>
+      <button style="background:var(--cfa-red); color:#FFFFFF; font-weight:700; border:none; padding:8px 14px;" id="saveRename">Save Labels</button>
+    </div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = 'dining_table_checkin_cfa_v1';
+
+    const defaultState = {
+      goalMinutes: 10,
+      soundEnabled: true,
+      shiftCounts: {
+        morning: 0, // 6:30 AM - 2:00 PM
+        mid: 0,     // 2:00 PM - 4:00 PM
+        evening: 0  // 4:00 PM - 9:00 PM
+      },
+      tables: Array.from({ length: 20 }, (_, i) => ({
+        id: i + 1,
+        label: `Table ${i + 1}`,
+        occupied: false,
+        lastCheckIn: null,
+        warned8: false,
+        warned10: false
+      }))
+    };
+
+    let state = loadState();
+    let audioCtx = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (!parsed.shiftCounts) parsed.shiftCounts = { morning: 0, mid: 0, evening: 0 };
+          if (typeof parsed.soundEnabled !== 'boolean') parsed.soundEnabled = true;
+          parsed.tables.forEach(t => {
+            if (typeof t.warned8 !== 'boolean') t.warned8 = false;
+            if (typeof t.warned10 !== 'boolean') t.warned10 = false;
+          });
+          return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, startTime, duration, volume, type = 'sine') {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    // 8-minute warning: 3-beep triangle tone
+    function playWarningSound() {
+      if (!state.soundEnabled) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      playTone(880, now, 0.18, 0.55, 'triangle');
+      playTone(880, now + 0.22, 0.18, 0.55, 'triangle');
+      playTone(1046, now + 0.44, 0.35, 0.65, 'triangle');
+    }
+
+    // 10-minute overdue: Same exact 3-beep length, louder & sharper layered tone
+    function playOverdueSound() {
+      if (!state.soundEnabled) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      playTone(1175, now, 0.18, 0.95, 'square');
+      playTone(1175, now, 0.18, 0.85, 'sawtooth');
+      playTone(1175, now + 0.22, 0.18, 0.95, 'square');
+      playTone(1175, now + 0.22, 0.18, 0.85, 'sawtooth');
+      playTone(1480, now + 0.44, 0.35, 0.95, 'square');
+      playTone(1480, now + 0.44, 0.35, 0.85, 'sawtooth');
+    }
+
+    function getCurrentShiftKey() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      if (mins >= 390 && mins < 840) return 'morning'; // 6:30 AM - 2:00 PM
+      if (mins >= 840 && mins < 960) return 'mid';     // 2:00 PM - 4:00 PM
+      if (mins >= 960 && mins < 1260) return 'evening'; // 4:00 PM - 9:00 PM
+      return null;
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Tapping an occupied table does NOTHING; only empty tables start a timer
+    function handleTileTap(index) {
+      unlockAudio();
+      const t = state.tables[index];
+      if (!t.occupied) {
+        t.occupied = true;
+        t.lastCheckIn = Date.now();
+        t.warned8 = false;
+        t.warned10 = false;
+
+        const shiftKey = getCurrentShiftKey();
+        if (shiftKey) {
+          state.shiftCounts[shiftKey] += 1;
+        }
+        saveState();
+        render();
+      }
+    }
+
+    function clearTable(e, index) {
+      e.stopPropagation();
+      const t = state.tables[index];
+      t.occupied = false;
+      t.lastCheckIn = null;
+      t.warned8 = false;
+      t.warned10 = false;
+      saveState();
+      render();
+    }
+
+    function updateShiftBar() {
+      document.getElementById('countMorning').textContent = state.shiftCounts.morning;
+      document.getElementById('countMid').textContent = state.shiftCounts.mid;
+      document.getElementById('countEvening').textContent = state.shiftCounts.evening;
+
+      const active = getCurrentShiftKey();
+      document.getElementById('cardMorning').classList.toggle('active-shift', active === 'morning');
+      document.getElementById('cardMid').classList.toggle('active-shift', active === 'mid');
+      document.getElementById('cardEvening').classList.toggle('active-shift', active === 'evening');
+    }
+
+    function render() {
+      const grid = document.getElementById('tableGrid');
+      const now = Date.now();
+      const goalMs = state.goalMinutes * 60 * 1000;
+      const warnMs = state.goalMinutes === 10 ? 8 * 60 * 1000 : goalMs * 0.8;
+
+      let occupiedCount = 0;
+      let overdueCount = 0;
+      let stateChanged = false;
+
+      grid.innerHTML = '';
+
+      state.tables.forEach((t, idx) => {
+        const tile = document.createElement('div');
+        let statusClass = 'empty';
+        let timerText = 'Empty';
+        let subText = 'Tap to seat';
+
+        if (t.occupied) {
+          occupiedCount++;
+          const elapsed = now - t.lastCheckIn;
+          timerText = formatDuration(elapsed);
+          subText = 'Active';
+
+          if (elapsed >= goalMs) {
+            statusClass = 'red';
+            overdueCount++;
+            if (!t.warned10) {
+              t.warned10 = true;
+              t.warned8 = true;
+              stateChanged = true;
+              playOverdueSound();
+            }
+          } else if (elapsed >= warnMs) {
+            statusClass = 'yellow';
+            if (!t.warned8) {
+              t.warned8 = true;
+              stateChanged = true;
+              playWarningSound();
+            }
+          } else {
+            statusClass = 'green';
+          }
+        }
+
+        tile.className = `tile ${statusClass}`;
+        tile.onclick = () => handleTileTap(idx);
+
+        tile.innerHTML = `
+          <div class="table-num">${t.label}</div>
+          <div class="timer">${timerText}</div>
+          <div class="sub-info">${subText}</div>
+          <button class="clear-btn">Clear Table</button>
+        `;
+
+        tile.querySelector('.clear-btn').onclick = (e) => clearTable(e, idx);
+        grid.appendChild(tile);
+      });
+
+      if (stateChanged) saveState();
+
+      document.getElementById('statsBar').textContent =
+        `${occupiedCount} of ${state.tables.length} tables occupied` +
+        (overdueCount > 0 ? ` • ${overdueCount} overdue` : '');
+
+      updateShiftBar();
+    }
+
+    // Controls
+    const goalSelect = document.getElementById('goalSelect');
+    goalSelect.value = String(state.goalMinutes);
+    goalSelect.onchange = () => {
+      state.goalMinutes = Number(goalSelect.value);
+      saveState();
+      render();
+    };
+
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    function updateSoundButton() {
+      soundToggleBtn.textContent = state.soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+      soundToggleBtn.className = state.soundEnabled ? 'btn-sound-on' : 'btn-sound-off';
+    }
+    updateSoundButton();
+
+    soundToggleBtn.onclick = () => {
+      unlockAudio();
+      state.soundEnabled = !state.soundEnabled;
+      updateSoundButton();
+      saveState();
+    };
+
+    document.getElementById('testSoundBtn').onclick = () => {
+      unlockAudio();
+      playWarningSound();
+      setTimeout(playOverdueSound, 1000);
+    };
+
+    document.getElementById('resetCountsBtn').onclick = () => {
+      if (confirm('Reset all shift check-in counters back to 0?')) {
+        state.shiftCounts = { morning: 0, mid: 0, evening: 0 };
+        saveState();
+        updateShiftBar();
+      }
+    };
+
+    document.getElementById('resetAllBtn').onclick = () => {
+      if (confirm('Clear all 20 tables and reset timers?')) {
+        state.tables.forEach(t => {
+          t.occupied = false;
+          t.lastCheckIn = null;
+          t.warned8 = false;
+          t.warned10 = false;
+        });
+        saveState();
+        render();
+      }
+    };
+
+    // Rename Dialog
+    const renameDialog = document.getElementById('renameDialog');
+    document.getElementById('renameBtn').onclick = () => {
+      const container = document.getElementById('renameInputs');
+      container.innerHTML = '';
+      state.tables.forEach((t, i) => {
+        const input = document.createElement('input');
+        input.value = t.label;
+        input.dataset.index = i;
+        container.appendChild(input);
+      });
+      renameDialog.showModal();
+    };
+
+    document.getElementById('cancelRename').onclick = () => renameDialog.close();
+    document.getElementById('saveRename').onclick = () => {
+      document.querySelectorAll('#renameInputs input').forEach(inp => {
+        const idx = Number(inp.dataset.index);
+        const val = inp.value.trim();
+        if (val) state.tables[idx].label = val;
+      });
+      saveState();
+      render();
+      renameDialog.close();
+    };
+
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
